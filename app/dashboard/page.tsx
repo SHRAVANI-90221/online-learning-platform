@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import ProgressRing from "../../components/ProgressRing";
+import StreakCalendar from "../../components/StreakCalendar";
 
 const TOTAL_LESSONS = 15;
 
@@ -110,149 +112,8 @@ export default function Dashboard() {
 
   // CERTIFICATE DOWNLOAD
   const downloadCertificate = (courseTitle: string) => {
-    const certificateWindow = window.open("", "_blank");
-
-    if (!certificateWindow) {
-      alert("Please allow pop-ups to download your certificate.");
-      return;
-    }
-
-    const date = new Date().toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-
-    certificateWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>LearnHub Certificate</title>
-        <style>
-          * { box-sizing: border-box; }
-
-          body {
-            margin: 0;
-            padding: 30px;
-            font-family: Georgia, serif;
-            background: #f1f1f1;
-          }
-
-          .certificate {
-            max-width: 1000px;
-            min-height: 680px;
-            margin: 20px auto;
-            padding: 65px 45px;
-            text-align: center;
-            background: white;
-            border: 12px double #7445d8;
-            outline: 3px solid #d4af37;
-            outline-offset: -25px;
-          }
-
-          .logo {
-            font-family: Arial, sans-serif;
-            font-size: 34px;
-            font-weight: bold;
-            color: #7445d8;
-          }
-
-          .subtitle {
-            margin-top: 35px;
-            color: #777;
-            font-size: 17px;
-            letter-spacing: 4px;
-          }
-
-          h1 {
-            margin: 20px 0;
-            font-size: 48px;
-            color: #222;
-          }
-
-          .name {
-            margin: 35px 0;
-            font-size: 38px;
-            color: #7445d8;
-            font-style: italic;
-          }
-
-          .description {
-            font-size: 19px;
-            line-height: 1.8;
-            color: #555;
-          }
-
-          .course {
-            margin: 25px auto;
-            max-width: 750px;
-            font-size: 27px;
-            font-weight: bold;
-            color: #222;
-          }
-
-          .bottom {
-            display: flex;
-            justify-content: space-around;
-            margin-top: 65px;
-            color: #555;
-            font-size: 15px;
-          }
-
-          .line {
-            border-top: 2px solid #777;
-            padding-top: 10px;
-            min-width: 180px;
-          }
-
-          @media print {
-            body { background: white; padding: 0; }
-
-            .certificate {
-              margin: 0;
-              min-height: 700px;
-              -webkit-print-color-adjust: exact;
-              print-color-adjust: exact;
-            }
-
-            @page {
-              size: landscape;
-              margin: 10mm;
-            }
-          }
-        </style>
-      </head>
-
-      <body>
-        <div class="certificate">
-          <div class="logo">LearnHub.</div>
-          <div class="subtitle">CERTIFICATE OF COMPLETION</div>
-          <h1>Congratulations!</h1>
-          <p class="description">This certificate is proudly presented to</p>
-          <div class="name">Learner</div>
-          <p class="description">For successfully completing the course</p>
-          <div class="course">${courseTitle}</div>
-          <p class="description">
-            Your dedication and commitment to learning are appreciated.
-          </p>
-          <div class="bottom">
-            <div class="line">Date: ${date}</div>
-            <div class="line">LearnHub</div>
-          </div>
-        </div>
-
-        <script>
-          window.onload = function() {
-            setTimeout(function() {
-              window.print();
-            }, 500);
-          };
-        </script>
-      </body>
-      </html>
-    `);
-
-    certificateWindow.document.close();
+        const certificateUrl = "/certificate?course=" + encodeURIComponent(courseTitle);
+        window.open(certificateUrl, "_blank");
   };
 
   return (
@@ -323,6 +184,9 @@ export default function Dashboard() {
           ))}
         </section>
 
+       <StreakCalendar />
+
+
         {/* MY LEARNING */}
         <section className="mt-14">
           <div className="flex flex-wrap items-center justify-between gap-5">
@@ -387,19 +251,12 @@ export default function Dashboard() {
                       {course.title}
                     </h3>
 
-                    <div className="mt-6 flex justify-between text-sm">
-                      <span className="text-gray-400">Your Progress</span>
-                      <span className="font-bold text-purple-400">
-                        {progress}%
-                      </span>
-                    </div>
-
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-500"
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
+                    <div className="mt-6 flex justify-center">
+  <ProgressRing
+    progress={progress}
+    label="Course Progress"
+  />
+</div>
 
                     <p className="mt-3 text-xs text-gray-500">
                       {completedLessons}/{TOTAL_LESSONS} Lessons Completed
